@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ScrollView, StatusBar, Text, TouchableOpacity, View, Alert } from 'react-native';
+import { Modal, ScrollView, StatusBar, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Club } from '../types';
@@ -10,6 +10,7 @@ const SETTINGS_KEY = 'golf_club_settings';
 
 export function SettingsScreen() {
   const [selectedClubs, setSelectedClubs] = useState<Set<Club>>(new Set(CLUBS));
+  const [showSaved, setShowSaved] = useState(false);
 
   useEffect(() => {
     loadSettings();
@@ -33,10 +34,9 @@ export function SettingsScreen() {
     try {
       const clubsArray = Array.from(selectedClubs);
       await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(clubsArray));
-      Alert.alert('Sparat!', 'Dina klubbval har sparats.');
+      setShowSaved(true);
     } catch (error) {
       console.error('Error saving club settings:', error);
-      Alert.alert('Fel', 'Kunde inte spara inställningarna.');
     }
   }
 
@@ -175,6 +175,40 @@ export function SettingsScreen() {
         </View>
 
       </ScrollView>
+      <Modal visible={showSaved} transparent animationType="fade">
+        <View style={{
+          flex: 1,
+          backgroundColor: 'rgba(0,0,0,0.55)',
+          justifyContent: 'center',
+          alignItems: 'center',
+          padding: 32,
+        }}>
+          <View style={{
+            backgroundColor: COLORS.white,
+            borderRadius: 18,
+            padding: 28,
+            width: '100%',
+          }}>
+            <Text style={{ fontSize: 18, fontWeight: '800', color: COLORS.green, marginBottom: 10 }}>
+              Sparat!
+            </Text>
+            <Text style={{ fontSize: 14, color: COLORS.gray, lineHeight: 20, marginBottom: 24 }}>
+              Dina klubbval har sparats och visas nästa gång du spelar.
+            </Text>
+            <TouchableOpacity
+              style={{
+                borderRadius: 10,
+                paddingVertical: 13,
+                alignItems: 'center',
+                backgroundColor: COLORS.green,
+              }}
+              onPress={() => setShowSaved(false)}
+            >
+              <Text style={{ color: COLORS.white, fontWeight: '700', fontSize: 15 }}>OK</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }

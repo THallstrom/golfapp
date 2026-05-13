@@ -1,11 +1,13 @@
 // --- Golf-related types ---
 export type Club =
-  | 'Driver' | '3-trä' | 'Trä-5'
-  | '4-järn' | '5-järn' | '6-järn' | '7-järn' | '8-järn' | '9-järn'
+  | 'Driver' | 'Trä-3' | 'Trä-5' | 'Hybrid'
+  | 'Järn-4' | 'Järn-5' | 'Järn-6' | 'Järn-7' | 'Järn-8' | 'Järn-9'
   | 'Pitch' | 'Sandwedge'  | '50 grader' | '56 grader' | '60 grader'| 'Putter';
 
 export type Direction = 'vänster' | 'rakt' | 'höger';
-export type Curve = 'ingen' | 'draw' | 'fade';
+export type Curve = 'hook' | 'draw' | 'straight' | 'fade' | 'slice';
+export type Strike = 'duff' | 'topp' | 'tå' | 'sweet';
+export type SwingPower = '20%' | '40%' | '60%' | '80%' | '100%';
 
 // --- Position and shot types ---
 export interface GpsPos { lat: number; lng: number }
@@ -18,6 +20,8 @@ export interface Shot {
   distanceM?: number;
   direction?: Direction;
   curve?: Curve;
+  strike?: Strike;
+  swingPower?: SwingPower;
   timestamp: number;
   completed: boolean;
 }

@@ -22,7 +22,8 @@ export function useSelectedClubs() {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed) && parsed.length > 0) {
           // Filtrera bort klubbor som inte finns i CLUBS (för bakåtkompatibilitet)
-          const validClubs = parsed.filter((club: string) => CLUBS.includes(club as Club)) as Club[];
+          const validClubs = (parsed.filter((club: string) => CLUBS.includes(club as Club)) as Club[])
+            .sort((a, b) => CLUBS.indexOf(a) - CLUBS.indexOf(b));
           if (validClubs.length > 0) {
             setSelectedClubs(validClubs);
             return;

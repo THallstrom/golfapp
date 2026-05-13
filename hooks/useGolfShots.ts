@@ -2,8 +2,8 @@ import { useEffect, useState, useMemo } from 'react';
 import { Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Location from 'expo-location';
-import { Shot, Club, Direction, GpsPos } from '../types';
-import { STORAGE_KEY, CLUBS } from '../constants';
+import { Shot, Club, Direction, Curve, Strike, SwingPower, GpsPos } from '../types';
+import { STORAGE_KEY, CLUBS, WEDGES } from '../constants';
 import { calcDistance } from '../utils';
 
 export function useGolfShots() {
@@ -57,30 +57,38 @@ export function useGolfShots() {
     setLoading(true);
     try {
       const pos = await getPos();
-
-      let updatedShots = shots;
-
-      // Stäng pågående slag
-      if (active) {
-        const completed: Shot = {
-          ...active,
-          endPos: pos,
-          distanceM: calcDistance(active.startPos, pos),
-          completed: true,
-        };
-        updatedShots = [...shots, completed];
-        await persist(updatedShots);
-        setLastCompleted(completed);
-      }
-
-      // Starta nytt slag
       setActive({
         id: Date.now().toString(),
         club,
         startPos: pos,
         timestamp: Date.now(),
         completed: false,
+        direction: 'rakt',
+        curve: 'straight',
+        strike: 'sweet',
+        swingPower: WEDGES.has(club) ? '80%' : undefined,
       });
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function finishShot() {
+    if (!active) return;
+    setLoading(true);
+    try {
+      const pos = await getPos();
+      const completed: Shot = {
+        ...active,
+        endPos: pos,
+        distanceM: calcDistance(active.startPos, pos),
+        completed: true,
+      };
+      const stored = await AsyncStorage.getItem(STORAGE_KEY);
+      const base: Shot[] = stored ? JSON.parse(stored) : [];
+      await persist([...base, completed]);
+      setLastCompleted(completed);
+      setActive(null);
     } finally {
       setLoading(false);
     }
@@ -90,10 +98,24 @@ export function useGolfShots() {
     if (active) setActive({ ...active, direction: d });
   }
 
+  function setCurve(c: Curve) {
+    if (active) setActive({ ...active, curve: c });
+  }
+
+  function setStrike(s: Strike) {
+    if (active) setActive({ ...active, strike: s });
+  }
+
+  function setSwingPower(p: SwingPower) {
+    if (active) setActive({ ...active, swingPower: p });
+  }
+
   async function finishRound() {
     if (!active) return;
     const saved: Shot = { ...active, completed: true };
-    await persist([...shots, saved]);
+    const stored = await AsyncStorage.getItem(STORAGE_KEY);
+    const base: Shot[] = stored ? JSON.parse(stored) : [];
+    await persist([...base, saved]);
     setLastCompleted(saved);
     setActive(null);
   }
@@ -143,7 +165,11 @@ export function useGolfShots() {
     completedShots,
     avgStats,
     selectClub,
+    finishShot,
     setDirection,
+    setCurve,
+    setStrike,
+    setSwingPower,
     cancelShot,
     finishRound,
     clearAll,
